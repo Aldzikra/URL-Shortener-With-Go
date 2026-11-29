@@ -16,6 +16,7 @@ var (
 	ErrInvalidFormat        = errors.New("Invalid url format")
 	ErrUrlAlreadyRegistered = errors.New("URL already registered")
 	ErrUrlNotfound          = errors.New("URL not found")
+	ErrInternalServer       = errors.New("Internal server error")
 )
 
 type Service struct {

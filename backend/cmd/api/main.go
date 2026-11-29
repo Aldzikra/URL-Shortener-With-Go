@@ -5,7 +5,9 @@ import (
 	"net/http"
 	"url-shortener/config"
 	"url-shortener/internal/auth"
+	urlmod "url-shortener/internal/url"
 	"url-shortener/pkg/database"
+	"url-shortener/pkg/middleware"
 
 	"github.com/gin-gonic/gin"
 )
@@ -34,6 +36,18 @@ func main() {
 
 	authHandler := auth.NewHandler(auth.NewService(auth.NewRepository(pool), cfg.JwtSecret))
 	auth.AuthRoutes(api.Group("/auth"), authHandler)
+
+	// URL
+	urlRepo := urlmod.NewRepository(pool)
+	urlService := urlmod.NewService(urlRepo, "http://localhost:"+cfg.Port)
+	urlHandler := urlmod.NewHandler(urlService)
+
+	urlGroup := api.Group("/urls")
+	urlGroup.Use(middleware.AuthMiddleware(cfg))
+	urlmod.UrlRoutes(urlGroup, urlHandler)
+
+	// Public redirect
+	r.GET("/:code", urlHandler.Redirect)
 
 	log.Println("Server running on port: ", cfg.Port)
 	r.Run(":" + cfg.Port)
