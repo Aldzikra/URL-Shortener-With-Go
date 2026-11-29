@@ -4,13 +4,11 @@ import "time"
 
 type CreateUrlRequest struct {
 	OriginalUrl string  `json:"original_url" binding:"required,url"`
-	CustomAlias *string `json:"custom_alias,omitempty"`
 	ExpiresAt   *string `json:"expires_at,omitempty"`
 }
 
 type UpdateUrlRequest struct {
 	OriginalUrl *string    `json:"original_url,omitempty"`
-	CustomAlias *string    `json:"custom_alias,omitempty"`
 	ExpiresAt   *time.Time `json:"expires_at,omitempty"`
 	IsActive    *bool      `json:"is_active,omitempty"`
 }

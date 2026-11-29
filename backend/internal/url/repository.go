@@ -17,7 +17,7 @@ func NewRepository(db *pgxpool.Pool) *Repository {
 func (r *Repository) Create(ctx context.Context, url *Url) error {
 	query := `
 		INSERT INTO url (user_id, original_url, short_code, clicks, expires_at)
-		VALUES ($1, $2, $3, $4, $5, $6)
+		VALUES ($1, $2, $3, $4, $5)
 		RETURNING (user_id, original_url, short_code, click, created_at, expires_at)
 	`
 
@@ -33,7 +33,7 @@ func (r *Repository) Create(ctx context.Context, url *Url) error {
 
 func (r *Repository) FindById(ctx context.Context, id string) (*Url, error) {
 	query := `
-		SELECT (
+		SELECT
 			id,
 			user_id,
 			original_url,
@@ -42,7 +42,6 @@ func (r *Repository) FindById(ctx context.Context, id string) (*Url, error) {
 			expires_at,
 			created_at,
 			updated_at
-		)
 		FROM url
 		WHERE id = $1
 	`
@@ -68,7 +67,7 @@ func (r *Repository) FindById(ctx context.Context, id string) (*Url, error) {
 
 func (r *Repository) FindByShortCode(ctx context.Context, code string) (*Url, error) {
 	query := `
-		SELECT (
+		SELECT
 			id,
 			user_id,
 			original_url,
@@ -77,7 +76,6 @@ func (r *Repository) FindByShortCode(ctx context.Context, code string) (*Url, er
 			expires_at,
 			created_at,
 			updated_at
-		)
 		FROM url
 		WHERE short_code = $1
 	`
@@ -103,7 +101,7 @@ func (r *Repository) FindByShortCode(ctx context.Context, code string) (*Url, er
 
 func (r *Repository) FindAllByUserId(ctx context.Context, userId string) ([]Url, error) {
 	query := `
-		SELECT (
+		SELECT
 			id, 
 			user_id,
 			original_url,
@@ -111,8 +109,7 @@ func (r *Repository) FindAllByUserId(ctx context.Context, userId string) ([]Url,
 			clicks,
 			expires_at,
 			created_at,
-			updatec_at
-		)
+			updated_at
 		FROM url
 		WHERE user_id = $1
 		ORDER BY created_at DESC

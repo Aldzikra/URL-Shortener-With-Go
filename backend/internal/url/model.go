@@ -9,7 +9,7 @@ type Url struct {
 	ShortUrl    string `json:"short_url" db:"short_url"`
 	ShortCode   string `json:"short_code" db:"short_code"`
 	Clicks      int    `json:"clicks" db:"clicks"`
-	ExpiredAt   time.Time `json:"expired_at" db:"expired_at"`
+	ExpiredAt   *time.Time `json:"expired_at" db:"expired_at"`
 	CreatedAt   time.Time `json:"created_at" db:"created_at"`
 	UpdatedAt   time.Time `json:"updated_at" db:"updated_at"`
 }
