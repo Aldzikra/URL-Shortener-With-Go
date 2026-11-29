@@ -27,14 +27,8 @@ func (h *Handler) Create(c *gin.Context) {
 
 	res, err := h.service.Create(c.Request.Context(), UserId, &req)
 	if err != nil {
-		switch {
-		case errors.Is(err, ErrInvalidFormat):
-			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-			return
-		default:
-			c.JSON(http.StatusInternalServerError, gin.H{"error": ErrInternalServer})
-			return
-		}
+		c.String(http.StatusInternalServerError, "ERROR: "+err.Error())
+		return
 	}
 
 	c.JSON(http.StatusCreated, res)
@@ -48,11 +42,10 @@ func (h *Handler) GetById(c *gin.Context) {
 		switch {
 		case errors.Is(err, ErrUrlNotfound):
 			c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
-			return
 		default:
-			c.JSON(http.StatusInternalServerError, gin.H{"error": ErrInternalServer})
-			return
+			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		}
+		return
 	}
 
 	c.JSON(http.StatusOK, res)
@@ -87,7 +80,7 @@ func (h *Handler) Update(c *gin.Context) {
 		case errors.Is(err, ErrUrlNotfound):
 			c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
 		default:
-			c.JSON(http.StatusInternalServerError, gin.H{"error": ErrInternalServer})
+			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		}
 
 		return
@@ -116,11 +109,10 @@ func (h *Handler) Redirect(c *gin.Context) {
 		switch {
 		case errors.Is(err, ErrUrlNotfound):
 			c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
-			return
 		default:
 			c.JSON(http.StatusInternalServerError, gin.H{"error": ErrInternalServer})
-			return
 		}
+		return
 	}
 
 	c.Redirect(http.StatusFound, originalUrl)
