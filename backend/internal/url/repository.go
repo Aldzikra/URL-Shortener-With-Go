@@ -152,14 +152,29 @@ func (r *Repository) FindAllByUserId(ctx context.Context, userId string) ([]Url,
 
 func (r *Repository) Update(ctx context.Context, url *Url) error {
 	query := `
-
+		UPDATE url
+		SET
+			original_url = $1,
+			short_code = $2,
+			expires_at = $3,
+			updated_at = NOW()
+		WHERE id = $5 
 	`
+
+	_, err := r.db.Exec(ctx, query, url.OriginalUrl, url.ShortCode, url.ExpiredAt, url.UpdatedAt)
+
+	return err
 }
 
 func (r *Repository) Delete(ctx context.Context, id string) error {
 	query := `
-	
+		DELETE FROM url
+		WHERE id = $1
 	`
+
+	_, err := r.db.Exec(ctx, query, id)
+
+	return err
 }
 
 func (r *Repository) IncrementClicks(ctx context.Context, code string) error {
