@@ -2,6 +2,7 @@ package url
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"math/rand"
@@ -65,6 +66,7 @@ func (s *Service) Create(ctx context.Context, UserId string, req *CreateUrlReque
 		OriginalUrl: req.OriginalUrl,
 		ShortCode:   shortCode,
 		Clicks:      0,
+		IsActive:    true,
 	}
 
 	if req.ExpiresAt != nil {
@@ -87,6 +89,7 @@ func (s *Service) Create(ctx context.Context, UserId string, req *CreateUrlReque
 		ShortCode:   link.ShortCode,
 		ShortUrl:    fmt.Sprintf("%s/%s", s.baseUrl, link.ShortCode),
 		Clicks:      link.Clicks,
+		IsActive:    link.IsActive,
 		ExpiresAt:   link.ExpiredAt,
 		CreatedAt:   link.CreatedAt,
 	}, nil
@@ -108,6 +111,7 @@ func (s *Service) GetById(ctx context.Context, id string) (*UrlResponse, error) 
 		ShortCode:   link.ShortCode,
 		ShortUrl:    fmt.Sprintf("%s/%s", s.baseUrl, link.ShortCode),
 		Clicks:      link.Clicks,
+		IsActive:    link.IsActive,
 		ExpiresAt:   link.ExpiredAt,
 		CreatedAt:   link.CreatedAt,
 	}, nil
@@ -128,6 +132,7 @@ func (s *Service) GetAll(ctx context.Context, userId string) ([]UrlResponse, err
 			ShortCode:   link.ShortCode,
 			ShortUrl:    fmt.Sprintf("%s/%s", s.baseUrl, link.ShortCode),
 			Clicks:      link.Clicks,
+			IsActive:    link.IsActive,
 			ExpiresAt:   link.ExpiredAt,
 			CreatedAt:   link.CreatedAt,
 		})
@@ -155,8 +160,21 @@ func (s *Service) Update(ctx context.Context, id string, req *UpdateUrlRequest) 
 		link.OriginalUrl = *req.OriginalUrl
 	}
 
-	if req.ExpiresAt != nil {
-		link.ExpiredAt = req.ExpiresAt
+	if len(req.ExpiresAt) > 0 {
+		if string(req.ExpiresAt) == "null" {
+			link.ExpiredAt = nil
+		} else {
+			var expiresAt time.Time
+			if err := json.Unmarshal(req.ExpiresAt, &expiresAt); err != nil {
+				return nil, ErrInvalidFormat
+			}
+
+			link.ExpiredAt = &expiresAt
+		}
+	}
+
+	if req.IsActive != nil {
+		link.IsActive = *req.IsActive
 	}
 
 	if err = s.repo.Update(ctx, link); err != nil {
@@ -169,6 +187,7 @@ func (s *Service) Update(ctx context.Context, id string, req *UpdateUrlRequest) 
 		ShortCode:   link.ShortCode,
 		ShortUrl:    fmt.Sprintf("%s/%s", s.baseUrl, link.ShortCode),
 		Clicks:      link.Clicks,
+		IsActive:    link.IsActive,
 		ExpiresAt:   link.ExpiredAt,
 		CreatedAt:   link.CreatedAt,
 	}, nil
@@ -188,8 +207,12 @@ func (s *Service) Redirect(ctx context.Context, code string) (string, error) {
 		return "", err
 	}
 
-	if link.ExpiredAt != nil && link.ExpiredAt.Before(time.Now()) {
-		return "", errors.New("url has expired")
+	if !link.IsActive {
+		return "", ErrUrlNotfound
+	}
+
+	if link.ExpiredAt != nil && !link.ExpiredAt.After(time.Now()) {
+		return "", ErrUrlNotfound
 	}
 
 	err = s.repo.IncrementClicks(ctx, code)

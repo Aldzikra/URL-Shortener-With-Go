@@ -17,18 +17,19 @@ func NewRepository(db *pgxpool.Pool) *Repository {
 
 func (r *Repository) Create(ctx context.Context, url *Url) error {
 	query := `
-		INSERT INTO url (user_id, original_url, short_code, clicks, expired_at)
-		VALUES ($1, $2, $3, $4, $5)
-		RETURNING id, user_id, original_url, short_code, clicks, expired_at, created_at, updated_at
+		INSERT INTO url (user_id, original_url, short_code, clicks, expired_at, is_active)
+		VALUES ($1, $2, $3, $4, $5, $6)
+		RETURNING id, user_id, original_url, short_code, clicks, expired_at, is_active, created_at, updated_at
 	`
 
-	err := r.db.QueryRow(ctx, query, url.UserId, url.OriginalUrl, url.ShortCode, url.Clicks, url.ExpiredAt).Scan(
+	err := r.db.QueryRow(ctx, query, url.UserId, url.OriginalUrl, url.ShortCode, url.Clicks, url.ExpiredAt, url.IsActive).Scan(
 		&url.Id,
 		&url.UserId,
 		&url.OriginalUrl,
 		&url.ShortCode,
 		&url.Clicks,
 		&url.ExpiredAt,
+		&url.IsActive,
 		&url.CreatedAt,
 		&url.UpdatedAt,
 	)
@@ -49,6 +50,7 @@ func (r *Repository) FindById(ctx context.Context, id string) (*Url, error) {
 			short_code,
 			clicks,
 			expired_at,
+			is_active,
 			created_at,
 			updated_at
 		FROM url
@@ -63,6 +65,7 @@ func (r *Repository) FindById(ctx context.Context, id string) (*Url, error) {
 		&url.ShortCode,
 		&url.Clicks,
 		&url.ExpiredAt,
+		&url.IsActive,
 		&url.CreatedAt,
 		&url.UpdatedAt,
 	)
@@ -83,6 +86,7 @@ func (r *Repository) FindByShortCode(ctx context.Context, code string) (*Url, er
 			short_code,
 			clicks,
 			expired_at,
+			is_active,
 			created_at,
 			updated_at
 		FROM url
@@ -97,6 +101,7 @@ func (r *Repository) FindByShortCode(ctx context.Context, code string) (*Url, er
 		&url.ShortCode,
 		&url.Clicks,
 		&url.ExpiredAt,
+		&url.IsActive,
 		&url.CreatedAt,
 		&url.UpdatedAt,
 	)
@@ -117,6 +122,7 @@ func (r *Repository) FindAllByUserId(ctx context.Context, userId string) ([]Url,
 			short_code,
 			clicks,
 			expired_at,
+			is_active,
 			created_at,
 			updated_at
 		FROM url
@@ -143,6 +149,7 @@ func (r *Repository) FindAllByUserId(ctx context.Context, userId string) ([]Url,
 			&url.ShortCode,
 			&url.Clicks,
 			&url.ExpiredAt,
+			&url.IsActive,
 			&url.CreatedAt,
 			&url.UpdatedAt,
 		)
@@ -164,11 +171,12 @@ func (r *Repository) Update(ctx context.Context, url *Url) error {
 			original_url = $1,
 			short_code = $2,
 			expired_at = $3,
+			is_active = $4,
 			updated_at = NOW()
-		WHERE id = $4
+		WHERE id = $5
 	`
 
-	_, err := r.db.Exec(ctx, query, url.OriginalUrl, url.ShortCode, url.ExpiredAt, url.Id)
+	_, err := r.db.Exec(ctx, query, url.OriginalUrl, url.ShortCode, url.ExpiredAt, url.IsActive, url.Id)
 
 	return err
 }
