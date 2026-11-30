@@ -1,0 +1,327 @@
+openapi: 3.0.0
+info:
+  title: URL Shortener API
+  description: A full-stack URL shortener service with authentication
+  version: "1.0.0"
+servers:
+  - url: http://localhost:5000
+    description: Local development server
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+          minLength: 3
+          maxLength: 30
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    LoginRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+    RegisterRequest:
+      type: object
+      required:
+        - username
+        - email
+        - password
+      properties:
+        username:
+          type: string
+          minLength: 3
+          maxLength: 30
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+    Url:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        user_id:
+          type: integer
+        original_url:
+          type: string
+        short_code:
+          type: string
+          maxLength: 10
+        short_url:
+          type: string
+        clicks:
+          type: integer
+        expires_at:
+          type: string
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    UrlResponse:
+      type: object
+      required:
+        - id
+        - original_url
+        - short_code
+        - short_url
+        - clicks
+        - is_active
+        - expires_at
+        - created_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        original_url:
+          type: string
+        short_code:
+          type: string
+          maxLength: 10
+        short_url:
+          type: string
+        clicks:
+          type: integer
+        is_active:
+          type: boolean
+        expires_at:
+          type: string
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+paths:
+  /api/health:
+    get:
+      summary: Check API health
+      responses:
+        "200":
+          description: API is running
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  status:
+                    type: string
+  /api/auth/register:
+    post:
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+      responses:
+        "201":
+          description: User registered successfully
+        "400":
+          description: Validation error
+        "409":
+          description: Username or email already taken
+  /api/auth/login:
+    post:
+      summary: Authenticate user and get JWT token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+                  user:
+                    $ref: "#/components/schemas/User"
+        "401":
+          description: Invalid email or password
+  /api/auth/register:
+    post:
+      summary: Register a new user (duplicate endpoint for testing)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+      responses:
+        "201":
+          description: User registered successfully
+        "400":
+          description: Validation error
+        "409":
+          description: Username or email already taken
+  /api/urls/:
+    post:
+      summary: Create a short URL
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - original_url
+              properties:
+                original_url:
+                  type: string
+                  format: url
+      responses:
+        "201":
+          description: Short URL created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UrlResponse"
+        "400":
+          description: Invalid URL format
+        "409":
+          description: URL already registered
+    get:
+      summary: Get all URLs for authenticated user
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: List of URLs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UrlResponse"
+        "401":
+          description: Unauthorized
+  /api/urls/{id}:
+    get:
+      summary: Get URL by ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: URL details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UrlResponse"
+        "404":
+          description: URL not found
+    put:
+      summary: Update URL
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                original_url:
+                  type: string
+                  format: url
+                  description: New original URL
+                expires_at:
+                  type: string
+                  format: date-time
+                  description: Expiration date
+                is_active:
+                  type: boolean
+                  description: Whether URL is active
+      responses:
+        "200":
+          description: Updated URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UrlResponse"
+        "400":
+          description: Invalid format
+        "404":
+          description: URL not found
+    delete:
+      summary: Delete URL
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: URL deleted successfully
+        "404":
+          description: URL not found
+  /{short_code}:
+    get:
+      summary: Redirect to original URL (public)
+      responses:
+        "302":
+          description: Redirect to original URL
+        "404":
+          description: URL not found or expired
+```

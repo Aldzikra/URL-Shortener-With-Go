@@ -4,7 +4,10 @@ import (
 	"log"
 	"net/http"
 	"url-shortener/config"
+	"url-shortener/internal/auth"
+	urlmod "url-shortener/internal/url"
 	"url-shortener/pkg/database"
+	"url-shortener/pkg/middleware"
 
 	"github.com/gin-gonic/gin"
 )
@@ -23,6 +26,7 @@ func main() {
 
 	r := gin.Default()
 	api := r.Group("/api")
+
 	api.GET("/health", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{
 			"message": "API is running",
@@ -30,6 +34,21 @@ func main() {
 		})
 	})
 
-	log.Println("Server running on port: ", 5000)
-	r.Run(":5000")
+	authHandler := auth.NewHandler(auth.NewService(auth.NewRepository(pool), cfg.JwtSecret))
+	auth.AuthRoutes(api.Group("/auth"), authHandler)
+
+	// URL
+	urlRepo := urlmod.NewRepository(pool)
+	urlService := urlmod.NewService(urlRepo, cfg.BaseUrl)
+	urlHandler := urlmod.NewHandler(urlService)
+
+	urlGroup := api.Group("/urls")
+	urlGroup.Use(middleware.AuthMiddleware(cfg))
+	urlmod.UrlRoutes(urlGroup, urlHandler)
+
+	// Public redirect
+	r.GET("/:code", urlHandler.Redirect)
+
+	log.Println("Server running on port: ", cfg.Port)
+	r.Run(":" + cfg.Port)
 }

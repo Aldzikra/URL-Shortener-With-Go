@@ -4,6 +4,7 @@ import (
 	"errors"
 	"log"
 	"os"
+	"strings"
 
 	"github.com/joho/godotenv"
 )
@@ -12,6 +13,7 @@ type Config struct {
 	Port        string
 	DatabaseUrl string
 	JwtSecret   string
+	BaseUrl     string
 }
 
 func Load() (*Config, error) {
@@ -25,10 +27,15 @@ func Load() (*Config, error) {
 		Port:        os.Getenv("PORT"),
 		DatabaseUrl: os.Getenv("DATABASE_URL"),
 		JwtSecret:   os.Getenv("JWT_SECRET"),
+		BaseUrl:     strings.TrimRight(os.Getenv("BASE_URL"), "/"),
 	}
 
 	if cfg.Port == "" {
 		cfg.Port = "5000"
+	}
+
+	if cfg.BaseUrl == "" {
+		cfg.BaseUrl = "http://localhost:" + cfg.Port
 	}
 
 	if cfg.JwtSecret == "" {
