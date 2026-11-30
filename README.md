@@ -153,17 +153,6 @@ The full reference is in [`backend/API_DOCUMENTATION.md`](backend/API_DOCUMENTAT
 Screens are designed in the [design canvas](https://claude.ai/artifact/74sgfnHs2gsPQT2EkFoMMf): landing page, login, register, dashboard, edit link and 404, each with a desktop and a mobile layout.
 The logo, icons and design tokens (colors, type, radius) are in [`docs/`](docs/README.md).
 
-## Roadmap
-
-- [x] Auth API (register, login, JWT)
-- [x] Short-link CRUD, redirect, click counter, expiry
-- [x] UI design (desktop & mobile)
-- [ ] Frontend: landing page
-- [ ] Frontend: login & register
-- [ ] Frontend: dashboard (create, list, edit, delete)
-- [ ] CORS config for the frontend origin
-- [ ] Deploy (`snip.id`)
-
 ## License
 
 MIT © 2026 aldzikra
