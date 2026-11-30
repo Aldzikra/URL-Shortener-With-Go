@@ -23,8 +23,8 @@ func (r *Repository) CreateUser(ctx context.Context, user *User) error {
 
 	return r.db.QueryRow(ctx, query, user.Username, user.Email, user.Password).Scan(
 		&user.Id,
+		&user.Username,
 		&user.Email,
-		&user.Password,
 		&user.CreatedAt,
 		&user.UpdatedAt,
 	)

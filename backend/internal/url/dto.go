@@ -1,6 +1,9 @@
 package url
 
-import "time"
+import (
+	"encoding/json"
+	"time"
+)
 
 type CreateUrlRequest struct {
 	OriginalUrl string  `json:"original_url" binding:"required,url"`
@@ -8,9 +11,9 @@ type CreateUrlRequest struct {
 }
 
 type UpdateUrlRequest struct {
-	OriginalUrl *string    `json:"original_url,omitempty"`
-	ExpiresAt   *time.Time `json:"expires_at,omitempty"`
-	IsActive    *bool      `json:"is_active,omitempty"`
+	OriginalUrl *string         `json:"original_url,omitempty"`
+	ExpiresAt   json.RawMessage `json:"expires_at,omitempty"`
+	IsActive    *bool           `json:"is_active,omitempty"`
 }
 
 type UrlResponse struct {

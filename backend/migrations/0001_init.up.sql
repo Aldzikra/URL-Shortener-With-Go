@@ -15,6 +15,7 @@ CREATE TABLE url (
     original_url   text NOT NULL,
     short_code     varchar(10) NOT NULL UNIQUE,
     clicks         integer NOT NULL DEFAULT 0,
+    is_active      boolean NOT NULL DEFAULT true,
     expired_at     timestamptz,
     created_at     timestamptz NOT NULL DEFAULT now(),
     updated_at     timestamptz NOT NULL DEFAULT now()
