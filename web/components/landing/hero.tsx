@@ -9,7 +9,7 @@ import type { LinkItem } from "@/lib/types";
 import { CheckIcon } from "@/components/icons";
 
 const SAMPLE = {
-  shortUrl: "localhost:5000/pR7mZt",
+  shortUrl: "snip.id/pR7mZt",
   clicks: 128,
   expiresAt: "2026-12-31T23:59:00Z",
 };

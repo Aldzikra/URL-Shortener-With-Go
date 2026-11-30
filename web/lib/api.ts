@@ -96,14 +96,14 @@ export function loginUser(input: { email: string; password: string }) {
 }
 
 export function listLinks() {
-  return request<LinkItem[]>("/api/urls/");
+  return request<LinkItem[]>("/api/urls");
 }
 
 export function createLink(input: {
   original_url: string;
   expires_at?: string | null;
 }) {
-  return request<LinkItem>("/api/urls/", {
+  return request<LinkItem>("/api/urls", {
     method: "POST",
     body: input,
   });

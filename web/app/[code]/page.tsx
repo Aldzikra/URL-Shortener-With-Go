@@ -29,10 +29,7 @@ async function RedirectContent({ code }: { code: string }) {
   }
 
   return (
-    <LinkNotFound
-      code={code}
-      shortDomain={API_URL.replace(/^https?:\/\//, "")}
-    />
+    <LinkNotFound code={code} />
   );
 }
 

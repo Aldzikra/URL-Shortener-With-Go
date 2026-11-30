@@ -24,7 +24,7 @@ export default function AuthLayout({
 
         <div className="hidden font-mono text-[14px] leading-7 text-white/50 lg:block">
           <p>example.com/blog/2026/how-we-built… →</p>
-          <p className="text-white/80">localhost:5000/pR7mZt</p>
+          <p className="text-white/80">snip.id/pR7mZt</p>
         </div>
       </aside>
 

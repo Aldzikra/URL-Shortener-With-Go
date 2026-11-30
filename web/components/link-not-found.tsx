@@ -3,7 +3,7 @@ import { Logo } from "@/components/logo";
 
 export function LinkNotFound({
   code,
-  shortDomain = "localhost:5000",
+  shortDomain = "snip.id",
 }: {
   code?: string;
   shortDomain?: string;
