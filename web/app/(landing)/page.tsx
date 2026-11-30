@@ -1,12 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { LandingHero } from "@/components/landing/hero";
-import {
-  ChartIcon,
-  ClockIcon,
-  LockIcon,
-  PauseIcon,
-} from "@/components/icons";
+import { ChartIcon, ClockIcon, LockIcon, PauseIcon } from "@/components/icons";
 
 const features = [
   {
@@ -39,8 +34,7 @@ const steps = [
   {
     number: "02",
     title: "Paste your link",
-    description:
-      "Drop in any long URL and get a short code right away.",
+    description: "Drop in any long URL and get a short code right away.",
   },
   {
     number: "03",
@@ -53,7 +47,7 @@ const steps = [
 export default function LandingPage() {
   return (
     <div className="flex min-h-full flex-col bg-ground">
-      <header className="mx-auto flex h-[88px] w-full max-w-[1260px] items-center justify-between px-6 lg:px-10">
+      <header className="mx-auto flex h-22 w-full max-w-315 items-center justify-between px-6 lg:px-10">
         <Logo />
 
         <nav className="flex items-center gap-6 text-[14px] font-medium text-muted sm:gap-8">
@@ -80,9 +74,9 @@ export default function LandingPage() {
 
         <section
           id="features"
-          className="mx-auto w-full max-w-[1260px] px-6 pb-24 lg:px-10 lg:pb-32"
+          className="mx-auto w-full max-w-315 px-6 pb-24 lg:px-10 lg:pb-32"
         >
-          <h2 className="max-w-[640px] text-[38px] font-bold leading-[1.08] tracking-[-0.035em] text-ink sm:text-[46px]">
+          <h2 className="max-w-160 text-[38px] font-bold leading-[1.08] tracking-[-0.035em] text-ink sm:text-[46px]">
             Everything a short link needs.
             <br />
             Nothing it doesn&apos;t.
@@ -117,7 +111,7 @@ export default function LandingPage() {
               <h3 className="mt-7 text-[18px] font-semibold text-ink">
                 Private dashboard
               </h3>
-              <p className="mt-3 max-w-[620px] text-[15px] leading-7 text-muted">
+              <p className="mt-3 max-w-155 text-[15px] leading-7 text-muted">
                 Your links live behind your own account. Only you can edit or
                 delete them.
               </p>
@@ -126,7 +120,7 @@ export default function LandingPage() {
         </section>
 
         <section className="bg-ink py-20 text-white lg:py-24">
-          <div className="mx-auto w-full max-w-[1260px] px-6 lg:px-10">
+          <div className="mx-auto w-full max-w-315 px-6 lg:px-10">
             <h2 className="text-[36px] font-bold tracking-[-0.035em] sm:text-[42px]">
               How it works
             </h2>
@@ -140,7 +134,7 @@ export default function LandingPage() {
                   <h3 className="mt-4 text-[21px] font-semibold">
                     {step.title}
                   </h3>
-                  <p className="mt-3 max-w-[360px] text-[15px] leading-7 text-white/55">
+                  <p className="mt-3 max-w-90 text-[15px] leading-7 text-white/55">
                     {step.description}
                   </p>
                 </div>
@@ -150,7 +144,7 @@ export default function LandingPage() {
         </section>
 
         <section className="px-6 py-24 text-center lg:py-32">
-          <h2 className="mx-auto max-w-[620px] text-[40px] font-bold leading-[1.05] tracking-[-0.04em] text-ink sm:text-[50px]">
+          <h2 className="mx-auto max-w-155 text-[40px] font-bold leading-[1.05] tracking-[-0.04em] text-ink sm:text-[50px]">
             Ready to tidy up your links?
           </h2>
           <p className="mt-5 text-[16px] text-muted">
@@ -174,10 +168,10 @@ export default function LandingPage() {
       </main>
 
       <footer className="border-t border-line">
-        <div className="mx-auto flex w-full max-w-[1260px] items-center justify-between px-6 py-7 text-[13px] text-muted-soft lg:px-10">
+        <div className="mx-auto flex w-full max-w-315 items-center justify-between px-6 py-7 text-[13px] text-muted-soft lg:px-10">
           <p>© 2026 snip</p>
           <a
-            href="https://github.com/aldzikra/url-shortener"
+            href="https://github.com/Aldzikra/URL-Shortener-With-Go"
             target="_blank"
             rel="noreferrer"
             className="transition hover:text-ink"

@@ -11,12 +11,12 @@ export default function AuthLayout({
         <Logo variant="light" />
 
         <div className="mt-10 lg:mt-0">
-          <h2 className="max-w-[420px] text-[40px] font-bold leading-[1.06] tracking-[-0.04em] sm:text-[48px] lg:text-[52px]">
+          <h2 className="max-w-105 text-[40px] font-bold leading-[1.06] tracking-[-0.04em] sm:text-[48px] lg:text-[52px]">
             Long links in,
             <br />
             short links out.
           </h2>
-          <p className="mt-5 hidden max-w-[380px] text-[16px] leading-7 text-white/55 lg:block">
+          <p className="mt-5 hidden max-w-95 text-[16px] leading-7 text-white/55 lg:block">
             Create, track clicks, pause or set an expiry on every link you
             share.
           </p>
@@ -29,7 +29,7 @@ export default function AuthLayout({
       </aside>
 
       <main className="flex items-center justify-center px-6 py-12 lg:px-16 lg:py-20">
-        <div className="w-full max-w-[500px]">{children}</div>
+        <div className="w-full max-w-125">{children}</div>
       </main>
     </div>
   );

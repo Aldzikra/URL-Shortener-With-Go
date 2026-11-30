@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { motion } from "framer-motion";
 import { loginUser, registerUser } from "@/lib/api";
 import { setAuth } from "@/lib/auth";
 
@@ -86,109 +87,121 @@ export function RegisterForm() {
   }
 
   return (
-    <div>
-      <h1 className="text-[40px] font-bold leading-tight tracking-[-0.04em] text-ink">
-        Create your account
-      </h1>
-      <p className="mt-2 text-[17px] text-muted">
-        Free, takes ten seconds.
-      </p>
+    <div className="min-h-screen bg-gradient-to-br from-surface via-bg to-primary overflow-x-hidden">
+      <div className="flex min-h-screen items-center justify-center p-4">
+        <div className="w-full max-w-md space-y-8 bg-white rounded-lg p-8 shadow-xl">
+          <h1 className="text-[40px] font-bold leading-tight tracking-[-0.04em] text-ink">
+            Create your account
+          </h1>
+          <p className="mt-2 text-[17px] text-muted">
+            Free, takes ten seconds.
+          </p>
 
-      <form onSubmit={handleSubmit} className="mt-8 space-y-5" noValidate>
-        <div>
-          <label
-            htmlFor="username"
-            className="mb-2 block text-[16px] font-semibold text-ink"
-          >
-            Username
-          </label>
-          <input
-            id="username"
-            name="username"
-            type="text"
-            autoComplete="username"
-            required
-            minLength={3}
-            maxLength={30}
-            value={username}
-            onChange={(event) => setUsername(event.target.value)}
-            placeholder="aldzikra"
-            className="h-14 w-full rounded-[10px] border border-line bg-surface px-4 text-[16px] text-ink outline-none transition placeholder:text-[#93938d] focus:border-accent focus:ring-4 focus:ring-accent/10"
-          />
-          <p className="mt-2 text-[14px] text-muted-soft">3–30 characters.</p>
-        </div>
+          <form onSubmit={handleSubmit} className="mt-8 space-y-5 noValidate">
+            <div>
+              <label
+                htmlFor="username"
+                className="mb-2 block text-[16px] font-semibold text-ink"
+              >
+                Username
+              </label>
+              <input
+                id="username"
+                name="username"
+                type="text"
+                autoComplete="username"
+                required
+                minLength={3}
+                maxLength={30}
+                value={username}
+                onChange={(event) => setUsername(event.target.value)}
+                placeholder="aldzikra"
+                className="h-14 w-full rounded-[10px] border border-line bg-surface px-4 text-[16px] text-ink outline-none transition-all duration-300 focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+              />
+              <p className="mt-2 text-[14px] text-muted-soft">3–30 characters.</p>
+            </div>
 
-        <div>
-          <label
-            htmlFor="email"
-            className="mb-2 block text-[16px] font-semibold text-ink"
-          >
-            Email
-          </label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            required
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            placeholder="you@example.com"
-            className="h-14 w-full rounded-[10px] border border-line bg-surface px-4 text-[16px] text-ink outline-none transition placeholder:text-[#93938d] focus:border-accent focus:ring-4 focus:ring-accent/10"
-          />
-        </div>
+            <div>
+              <label
+                htmlFor="email"
+                className="mb-2 block text-[16px] font-semibold text-ink"
+              >
+                Email
+              </label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                placeholder="you@example.com"
+                className="h-14 w-full rounded-[10px] border border-line bg-surface px-4 text-[16px] text-ink outline-none transition-all duration-300 focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+              />
+            </div>
 
-        <div>
-          <label
-            htmlFor="password"
-            className="mb-2 block text-[16px] font-semibold text-ink"
-          >
-            Password
-          </label>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete="new-password"
-            required
-            minLength={8}
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            placeholder="••••••••"
-            className="h-14 w-full rounded-[10px] border border-line bg-surface px-4 text-[16px] text-ink outline-none transition placeholder:text-[#93938d] focus:border-accent focus:ring-4 focus:ring-accent/10"
-          />
-          <p className="mt-2 text-[14px] text-muted-soft">
-            At least 8 characters.
+            <div>
+              <label
+                htmlFor="password"
+                className="mb-2 block text-[16px] font-semibold text-ink"
+              >
+                Password
+              </label>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                autoComplete="new-password"
+                required
+                minLength={8}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                placeholder="••••••••"
+                className="h-14 w-full rounded-[10px] border border-line bg-surface px-4 text-[16px] text-ink outline-none transition-all duration-300 focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+              />
+              <p className="mt-2 text-[14px] text-muted-soft">
+                At least 8 characters.
+              </p>
+            </div>
+
+            {error ? (
+              <p
+                className="rounded-lg bg-red-100 px-4 py-3 text-[14px] text-red-800 rounded-xl animate-bounce"
+                role="alert"
+              >
+                {error}
+              </p>
+            ) : null}
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full py-4 rounded-lg bg-primary text-[17px] font-semibold text-white hover:bg-primary-hover hover:scale-105 focus:ring-4 focus:ring-primary/25 transition-all duration-300 transform origin-center"
+              whileIn={{ opacity: 0 }}
+              whileHover={{ scale: 1.03 }}
+            >
+              {loading ? "Creating account..." : "Create account"}
+            </button>
+          </form>
+
+          <p className="mt-6 text-center text-[15px] text-muted">
+            Already have an account?{" "}
+            <Link
+              href={next ? `/login?next=${encodeURIComponent(next)}` : "/login"}
+              className="font-medium text-link underline underline-offset-2"
+            >
+              Log in
+            </Link>
           </p>
         </div>
-
-        {error ? (
-          <p
-            className="rounded-lg bg-danger px-4 py-3 text-[14px] text-danger-ink"
-            role="alert"
-          >
-            {error}
-          </p>
-        ) : null}
-
-        <button
-          type="submit"
-          disabled={loading}
-          className="inline-flex h-14 w-full items-center justify-center rounded-lg bg-accent text-[17px] font-semibold text-white transition hover:bg-accent-hover focus-ring disabled:cursor-not-allowed disabled:opacity-70"
-        >
-          {loading ? "Creating account..." : "Create account"}
-        </button>
-      </form>
-
-      <p className="mt-6 text-center text-[15px] text-muted">
-        Already have an account?{" "}
-        <Link
-          href={next ? `/login?next=${encodeURIComponent(next)}` : "/login"}
-          className="font-medium text-link underline underline-offset-2"
-        >
-          Log in
-        </Link>
-      </p>
+      </div>
     </div>
   );
 }
