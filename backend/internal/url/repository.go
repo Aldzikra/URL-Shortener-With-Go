@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -41,7 +42,7 @@ func (r *Repository) Create(ctx context.Context, url *Url) error {
 	return nil
 }
 
-func (r *Repository) FindById(ctx context.Context, id string) (*Url, error) {
+func (r *Repository) FindById(ctx context.Context, id, userId string) (*Url, error) {
 	query := `
 		SELECT
 			id,
@@ -54,11 +55,11 @@ func (r *Repository) FindById(ctx context.Context, id string) (*Url, error) {
 			created_at,
 			updated_at
 		FROM url
-		WHERE id = $1
+		WHERE id = $1 AND user_id = $2
 	`
 
 	var url Url
-	err := r.db.QueryRow(ctx, query, id).Scan(
+	err := r.db.QueryRow(ctx, query, id, userId).Scan(
 		&url.Id,
 		&url.UserId,
 		&url.OriginalUrl,
@@ -173,23 +174,30 @@ func (r *Repository) Update(ctx context.Context, url *Url) error {
 			expired_at = $3,
 			is_active = $4,
 			updated_at = NOW()
-		WHERE id = $5
+		WHERE id = $5 AND user_id = $6
 	`
 
-	_, err := r.db.Exec(ctx, query, url.OriginalUrl, url.ShortCode, url.ExpiredAt, url.IsActive, url.Id)
+	_, err := r.db.Exec(ctx, query, url.OriginalUrl, url.ShortCode, url.ExpiredAt, url.IsActive, url.Id, url.UserId)
 
 	return err
 }
 
-func (r *Repository) Delete(ctx context.Context, id string) error {
+func (r *Repository) Delete(ctx context.Context, id, userId string) error {
 	query := `
 		DELETE FROM url
-		WHERE id = $1
+		WHERE id = $1 AND user_id = $2
 	`
 
-	_, err := r.db.Exec(ctx, query, id)
+	tag, err := r.db.Exec(ctx, query, id, userId)
+	if err != nil {
+		return err
+	}
 
-	return err
+	if tag.RowsAffected() == 0 {
+		return pgx.ErrNoRows
+	}
+
+	return nil
 }
 
 func (r *Repository) IncrementClicks(ctx context.Context, code string) error {

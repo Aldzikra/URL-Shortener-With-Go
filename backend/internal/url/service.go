@@ -95,8 +95,8 @@ func (s *Service) Create(ctx context.Context, UserId string, req *CreateUrlReque
 	}, nil
 }
 
-func (s *Service) GetById(ctx context.Context, id string) (*UrlResponse, error) {
-	link, err := s.repo.FindById(ctx, id)
+func (s *Service) GetById(ctx context.Context, id, userId string) (*UrlResponse, error) {
+	link, err := s.repo.FindById(ctx, id, userId)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, ErrUrlNotfound
@@ -141,8 +141,8 @@ func (s *Service) GetAll(ctx context.Context, userId string) ([]UrlResponse, err
 	return res, nil
 }
 
-func (s *Service) Update(ctx context.Context, id string, req *UpdateUrlRequest) (*UrlResponse, error) {
-	link, err := s.repo.FindById(ctx, id)
+func (s *Service) Update(ctx context.Context, id, userId string, req *UpdateUrlRequest) (*UrlResponse, error) {
+	link, err := s.repo.FindById(ctx, id, userId)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, ErrUrlNotfound
@@ -194,8 +194,13 @@ func (s *Service) Update(ctx context.Context, id string, req *UpdateUrlRequest) 
 
 }
 
-func (s *Service) Delete(ctx context.Context, id string) error {
-	return s.repo.Delete(ctx, id)
+func (s *Service) Delete(ctx context.Context, id, userId string) error {
+	err := s.repo.Delete(ctx, id, userId)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return ErrUrlNotfound
+	}
+
+	return err
 }
 
 func (s *Service) Redirect(ctx context.Context, code string) (string, error) {

@@ -39,7 +39,7 @@ func main() {
 
 	// URL
 	urlRepo := urlmod.NewRepository(pool)
-	urlService := urlmod.NewService(urlRepo, "http://localhost:"+cfg.Port)
+	urlService := urlmod.NewService(urlRepo, cfg.BaseUrl)
 	urlHandler := urlmod.NewHandler(urlService)
 
 	urlGroup := api.Group("/urls")

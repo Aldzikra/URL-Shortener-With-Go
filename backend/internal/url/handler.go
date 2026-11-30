@@ -37,7 +37,7 @@ func (h *Handler) Create(c *gin.Context) {
 func (h *Handler) GetById(c *gin.Context) {
 	id := c.Param("id")
 
-	res, err := h.service.GetById(c.Request.Context(), id)
+	res, err := h.service.GetById(c.Request.Context(), id, c.GetString("user_id"))
 	if err != nil {
 		switch {
 		case errors.Is(err, ErrUrlNotfound):
@@ -56,7 +56,7 @@ func (h *Handler) GetAll(c *gin.Context) {
 
 	res, err := h.service.GetAll(c.Request.Context(), userId)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": ErrInternalServer})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": ErrInternalServer.Error()})
 		return
 	}
 
@@ -72,7 +72,7 @@ func (h *Handler) Update(c *gin.Context) {
 		return
 	}
 
-	res, err := h.service.Update(c.Request.Context(), id, &req)
+	res, err := h.service.Update(c.Request.Context(), id, c.GetString("user_id"), &req)
 	if err != nil {
 		switch {
 		case errors.Is(err, ErrInvalidFormat):
@@ -92,9 +92,14 @@ func (h *Handler) Update(c *gin.Context) {
 func (h *Handler) Delete(c *gin.Context) {
 	id := c.Param("id")
 
-	err := h.service.Delete(c.Request.Context(), id)
+	err := h.service.Delete(c.Request.Context(), id, c.GetString("user_id"))
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": ErrInternalServer})
+		if errors.Is(err, ErrUrlNotfound) {
+			c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
+			return
+		}
+
+		c.JSON(http.StatusInternalServerError, gin.H{"error": ErrInternalServer.Error()})
 		return
 	}
 
@@ -110,7 +115,7 @@ func (h *Handler) Redirect(c *gin.Context) {
 		case errors.Is(err, ErrUrlNotfound):
 			c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
 		default:
-			c.JSON(http.StatusInternalServerError, gin.H{"error": ErrInternalServer})
+			c.JSON(http.StatusInternalServerError, gin.H{"error": ErrInternalServer.Error()})
 		}
 		return
 	}
